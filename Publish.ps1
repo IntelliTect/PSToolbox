@@ -79,8 +79,8 @@ if ($modulesToPublish.Count -gt 0){
     }
 
     if(!$PowerShellGalleryAPIKey) {
-        $PowerShellGalleryAPIKey = Read-Host "Enter your PS Gallery API Key" -AsSecureString
-        $EncryptedInput = ConvertFrom-SecureString -String $PowerShellGalleryAPIKey
+        $secure = Read-Host "Enter your PS Gallery API Key" -AsSecureString
+        $PowerShellGalleryAPIKey = [System.Net.NetworkCredential]::new('', $secure).Password
     }
 
     if (!$PowerShellGalleryAPIKey) {
@@ -88,10 +88,9 @@ if ($modulesToPublish.Count -gt 0){
     }
 
     if ($SaveAPIKey) {
-        if ($PowerShellGalleryAPIKey -and $SaveAPIKey) {
-            $cred = New-Object System.Management.Automation.PSCredential "intellitect", ($PowerShellGalleryAPIKey | ConvertTo-SecureString -String $EncryptedInput)
-            Set-CredentialManagerCredential -TargetName "pstoolbox" -Credential $cred
-        }
+        $secureKey = ConvertTo-SecureString -String $PowerShellGalleryAPIKey -AsPlainText -Force
+        $cred = New-Object System.Management.Automation.PSCredential 'intellitect', $secureKey
+        Set-CredentialManagerCredential -TargetName "pstoolbox" -Credential $cred
     }
 
     foreach ($item in $modulesToPublish) {

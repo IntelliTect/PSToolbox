@@ -69,7 +69,20 @@ RequiredModules = @('IntelliTect.Common')
 # NestedModules = @()
 
 # Functions to export from this module
-FunctionsToExport = '*'
+FunctionsToExport = @(
+    'Invoke-GitCommand',
+    'Get-GitRepo',
+    'Get-GitItemStatus',
+    'Update-GitAuthor',
+    'New-GitIgnore',
+    'Undo-Git',
+    'Get-GitBranch',
+    'Remove-GitBranch',
+    'Find-GitBranch',
+    'Get-GitItemProperty',
+    'Push-GitBranch',
+    'Invoke-GitDiff'
+)
 
 # Cmdlets to export from this module
 CmdletsToExport = '*'

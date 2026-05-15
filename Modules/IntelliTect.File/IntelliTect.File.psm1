@@ -78,7 +78,7 @@ Function Set-FileEncoding {
   [CmdletBinding(SupportsShouldProcess)]
   param(
     [Parameter(Mandatory, ValueFromPipelineByPropertyName)] [string[]]$Path,
-    [ValidateSet("Unknown","String","Unicode","Byte","BigEndianUnicode","UTF8","UTF7","ASCII")][Parameter(Mandatory)]$Encoding="UTF8",
+    [ValidateSet("ASCII","BigEndianUnicode","Default","OEM","Unicode","UTF7","UTF8","UTF8BOM","UTF8NoBOM","UTF32")][Parameter(Mandatory)]$Encoding="UTF8",
     [switch]$Force
   )
 
