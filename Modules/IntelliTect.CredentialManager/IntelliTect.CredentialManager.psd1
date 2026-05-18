@@ -30,7 +30,7 @@ CompanyName = 'IntelliTect'
 Copyright = '(c) 2021 Mark Michaelis. All rights reserved.'
 
 # Description of the functionality provided by this module
-Description = 'Provides an easy-to-use interface to the Windows Credential Manager via PowerShell.'
+Description = '[DEPRECATED] Provides an easy-to-use interface to the Windows Credential Manager via PowerShell. Deprecated as of IntelliTect.PSToolbox 2.1.0; use Microsoft.PowerShell.SecretManagement + SecretStore, or store secrets in the dotnet user-secrets file location.'
 
 # Minimum version of the Windows PowerShell engine required by this module
 # PowerShellVersion = ''
@@ -100,19 +100,36 @@ PrivateData = @{
     PSData = @{
 
         # Tags applied to this module. These help with module discovery in online galleries.
-        # Tags = @()
+        Tags = @('IntelliTect', 'CredentialManager', 'Windows', 'Deprecated')
 
         # A URL to the license for this module.
-        # LicenseUri = ''
+        LicenseUri = 'https://github.com/IntelliTect/PSToolbox/blob/main/LICENSE.txt'
 
         # A URL to the main website for this project.
-        # ProjectUri = ''
+        ProjectUri = 'https://github.com/IntelliTect/PSToolbox'
 
         # A URL to an icon representing this module.
         # IconUri = ''
 
         # ReleaseNotes of this module
-        # ReleaseNotes = ''
+        ReleaseNotes = @'
+DEPRECATED as of IntelliTect.PSToolbox 2.1.0.
+
+This module is no longer included in the IntelliTect.PSToolbox umbrella's RequiredModules
+and will not receive further updates. The existing 1.1.1.1 release on PowerShell Gallery
+remains functional on Windows but will eventually be unlisted.
+
+Recommended replacements:
+  - For caching one secret per project (e.g. an API key), use the dotnet user-secrets
+    file location directly:
+      Windows:        %APPDATA%\Microsoft\UserSecrets\<id>\secrets.json
+      macOS / Linux:  ~/.microsoft/usersecrets/<id>/secrets.json
+    The file is plain JSON; PowerShell can read/write it without the dotnet CLI.
+  - For a general-purpose encrypted vault, use:
+      Install-Module Microsoft.PowerShell.SecretManagement
+      Install-Module Microsoft.PowerShell.SecretStore
+    See Modules/IntelliTect.CredentialManager/DEPRECATED.md for details.
+'@
 
         # Prerelease string of this module
         # Prerelease = ''

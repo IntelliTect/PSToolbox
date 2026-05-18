@@ -39,16 +39,39 @@
 
 ### Steps to Deploy
 - Sign in to powershellgallery.com using the IntelliTect account, and then get the API key from the user profile page.
-- Open a PowerShell window as administrator.
+- Open a PowerShell window.
 - Navigate to the root folder of the PowerShellGallery project.
-- Run `.\publish.ps1`
+- Run `.\Publish.ps1`
   - Param: `-Filter` - limit the modules that are evaluated for publishing
-    - Ex. `.\publish.ps1 -Filter ‘*Azure*’`
-  - Param: `-SaveAPIKey` - Save they API key after it is entered at the prompt.
-  - Script will evaluate all sub-folders under Modules that have a name like ‘IntelliTect.*’
-  - If the module passes all checks then it will be ready to publish.
-  - When prompted, enter the API key. If you wish to save it to avoid being prompted in the future, add the `-SaveAPIKey` flag.
+    - Ex. `.\Publish.ps1 -Filter '*Git*'`
+  - Param: `-PowerShellGalleryAPIKey` - pass the API key explicitly.
+  - Param: `-SaveAPIKey` - cache the API key after it is entered, so future runs find it automatically.
+  - Script will evaluate all sub-folders under `Modules/` that have a name like `IntelliTect.*`.
+  - If a module passes all checks then it will be queued for publishing.
 
+### API key resolution order
+`Publish.ps1` looks for the PSGallery API key in this order:
+1. The `-PowerShellGalleryAPIKey` parameter
+2. The `$env:POWERSHELL_GALLERY_API_KEY` environment variable (the CI workflow sets this)
+3. The `dotnet user-secrets` file (cached from a prior run with `-SaveAPIKey`)
+4. An interactive `Read-Host -AsSecureString` prompt
+
+### Where `-SaveAPIKey` writes the key
+The key is stored in a plain JSON file in the standard
+[`dotnet user-secrets`](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets)
+location, using a project-specific GUID that lives in `Publish.ps1` as `$script:UserSecretsId`:
+
+- **Windows:** `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json`
+  (`%APPDATA%` lives in the roaming half of the profile, so the cache follows
+  AD roaming profiles and OneDrive Known Folder Move setups)
+- **macOS / Linux:** `~/.microsoft/usersecrets/<id>/secrets.json`
+
+> **At-rest caveat:** the user-secrets file is **not encrypted on disk**, matching
+> Microsoft's documented `dotnet user-secrets` behaviour. The effective threat
+> model is the same as the historical `cmdkey`-based storage on Windows — any
+> process running as your user account can read either. Use `-PowerShellGalleryAPIKey`
+> ad-hoc and skip `-SaveAPIKey` if you need stronger protection. For a general-purpose
+> encrypted vault see `Microsoft.PowerShell.SecretManagement` + `SecretStore`.
 
 ### Module Requirements
 - Must have Description and Author properties in the manifest.

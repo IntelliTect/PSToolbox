@@ -15,7 +15,7 @@ Requires **PowerShell 7.2 or later**. Runs on Windows, Linux, and macOS
 | [`IntelliTect.Common`](https://www.powershellgallery.com/packages/IntelliTect.Common/) | Generic utility functions: `Wait-ForCondition`, `Register-AutoDispose` / `Using`, `Add-DisposeScript`, `Get-TempFile`, `Get-TempDirectory`, `Add-PathToEnvironmentVariable`, `Highlight` (ANSI), etc. |
 | [`IntelliTect.File`](https://www.powershellgallery.com/packages/IntelliTect.File/) | File-system helpers: `Edit-File`, `Test-FileIsLocked`, `Get-FileEncoding`, `Set-FileEncoding`, `Remove-FileToRecycleBin` (Windows), `Remove-FileSystemItemForcibly` (Windows). |
 | [`IntelliTect.Git`](https://www.powershellgallery.com/packages/IntelliTect.Git/) | Git wrappers: `Invoke-GitCommand`, `Get-GitItemStatus`, `Get-GitBranch`, `Push-GitBranch`, `Remove-GitBranch`, `Find-GitBranch`, `New-GitIgnore`, `Undo-Git`, `Invoke-GitDiff`. |
-| [`IntelliTect.CredentialManager`](https://www.powershellgallery.com/packages/IntelliTect.CredentialManager/) | Thin wrapper over the Windows Credential Manager. |
+| [`IntelliTect.CredentialManager`](https://www.powershellgallery.com/packages/IntelliTect.CredentialManager/) | **Deprecated as of umbrella 2.1.0.** Thin wrapper over the Windows Credential Manager. See [`DEPRECATED.md`](Modules/IntelliTect.CredentialManager/DEPRECATED.md) for migration to `dotnet user-secrets` or [`Microsoft.PowerShell.SecretManagement`](https://learn.microsoft.com/powershell/utility-modules/secretmanagement/overview). |
 | [`IntelliTect.PSToolbox`](https://www.powershellgallery.com/packages/IntelliTect.PSToolbox/) | Umbrella module that pulls in all of the above. |
 
 ## Installation

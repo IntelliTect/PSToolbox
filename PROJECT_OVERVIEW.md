@@ -17,7 +17,7 @@
 | `Modules.Tests/` | Pester 5 tests (one file per module) |
 | `.github/workflows/PullRequest.yml` | PR CI: Pester (Win + Ubuntu) + PSScriptAnalyzer |
 | `.github/workflows/Deploy.yml` | Publishes changed modules to PSGallery via `Publish-PSResource` |
-| `Publish.ps1` | Local publisher that uses `Publish-PSResource` and (optionally) caches the API key in Windows Credential Manager |
+| `Publish.ps1` | Local publisher that uses `Publish-PSResource` and (optionally) caches the API key in the `dotnet user-secrets` file location |
 | `PSScriptAnalyzerSettings.psd1` | Active analyzer ruleset (errors/warnings, two project-specific exclusions) |
 | `CONTRIBUTING.md`, `README.md`, `LICENSE.txt` | Standard repo docs |
 | `Project.code-workspace`, `.vscode/` | VS Code project files |
@@ -66,15 +66,17 @@ Depends on `IntelliTect.Common`. Exports (explicit): `Invoke-GitCommand`, `Get-G
 
 Notable: `New-GitIgnore` uses `https://www.toptal.com/developers/gitignore/api/` (the current `gitignore.io` URL). `Push-GitBranch` routes through `Invoke-GitCommand` and checks `$LASTEXITCODE`.
 
-### 2.4 `IntelliTect.CredentialManager` 🟡 (Windows-only)
+### 2.4 `IntelliTect.CredentialManager` 🟡 (deprecated, Windows-only)
 
-Depends on `IntelliTect.Common`. Wraps `cmdkey.exe` (write) and `ADVAPI32.CredRead` P/Invoke (read). Exports `Set-CredentialManagerCredential`, `Get-CredentialManagerCredential`, `Remove-CredentialManagerCredential`, `Get-CredentialPassword`. Throws a friendly error on non-Windows.
+**Deprecated as of `IntelliTect.PSToolbox` 2.1.0** and removed from the umbrella's `RequiredModules`. The standalone module remains installable from PSGallery (`Install-Module IntelliTect.CredentialManager`) but will not receive further updates and will eventually be unlisted.
 
-Consider, for new code, [`Microsoft.PowerShell.SecretManagement`](https://www.powershellgallery.com/packages/Microsoft.PowerShell.SecretManagement) + [`SecretStore`](https://www.powershellgallery.com/packages/Microsoft.PowerShell.SecretStore) for cross-platform secret storage.
+Depends on `IntelliTect.Common`. Wraps `cmdkey.exe` (write) and `ADVAPI32.CredRead` P/Invoke (read). Exports `Set-CredentialManagerCredential`, `Get-CredentialManagerCredential`, `Remove-CredentialManagerCredential`, `Get-CredentialPassword`. Throws on non-Windows. Emits a `Write-Warning` on import.
+
+For new code, see [`Modules/IntelliTect.CredentialManager/DEPRECATED.md`](Modules/IntelliTect.CredentialManager/DEPRECATED.md): use the `dotnet user-secrets` file location for simple per-project secret caching, or [`Microsoft.PowerShell.SecretManagement`](https://www.powershellgallery.com/packages/Microsoft.PowerShell.SecretManagement) + [`SecretStore`](https://www.powershellgallery.com/packages/Microsoft.PowerShell.SecretStore) for a general-purpose encrypted vault.
 
 ### 2.5 `IntelliTect.PSToolbox` (umbrella) 🟢
 
-No `RootModule`; `RequiredModules` pulls in the four real modules. `Functions/Cmdlets/Variables/Aliases ToExport = @()` for fast auto-discovery. Version `2.0.0`.
+No `RootModule`; `RequiredModules` pulls in `IntelliTect.Common`, `IntelliTect.File`, and `IntelliTect.Git`. `Functions/Cmdlets/Variables/Aliases ToExport = @()` for fast auto-discovery. Version `2.1.0` (`IntelliTect.CredentialManager` was removed from `RequiredModules` in this release).
 
 ---
 
@@ -109,18 +111,24 @@ No `RootModule`; `RequiredModules` pulls in the four real modules. `Functions/Cm
 # Pass the key explicitly
 .\Publish.ps1 -PowerShellGalleryAPIKey '<key>'
 
-# Cache the key in Windows Credential Manager for next time
+# Cache the key in the dotnet user-secrets file for next time
 .\Publish.ps1 -PowerShellGalleryAPIKey '<key>' -SaveAPIKey
 ```
 
 Resolution order for the API key:
 1. `-PowerShellGalleryAPIKey` parameter
-2. Saved entry under target name `pstoolbox` in Windows Credential Manager
-3. Interactive `Read-Host -AsSecureString` prompt
+2. `$env:POWERSHELL_GALLERY_API_KEY` (the CI workflow sets this)
+3. Saved entry under `PowerShellGalleryAPIKey` in the `dotnet user-secrets` file
+4. Interactive `Read-Host -AsSecureString` prompt
 
-`-SaveAPIKey` writes (or overwrites) the `pstoolbox` entry in Credential Manager. Saved keys can be inspected/removed with `cmdkey /list:pstoolbox` and `cmdkey /delete:pstoolbox`.
+`-SaveAPIKey` writes (or overwrites) the entry in the user-secrets file at:
 
-> **Linux/macOS:** `IntelliTect.CredentialManager` is Windows-only, so the cached-key path does not work cross-platform. Always pass the key via `-PowerShellGalleryAPIKey` (or use the CI workflow) when publishing from non-Windows.
+- **Windows:** `%APPDATA%\Microsoft\UserSecrets\ceecaf78-f82b-4d32-a2dd-a3593b46dbf8\secrets.json`
+- **macOS / Linux:** `~/.microsoft/usersecrets/ceecaf78-f82b-4d32-a2dd-a3593b46dbf8/secrets.json`
+
+The GUID is a stable per-project identifier; **do not regenerate it** (it would orphan everyone's cached keys). It is defined as `$script:UserSecretsId` near the top of `Publish.ps1`.
+
+> **Cross-platform note:** With the 2.1.0 switch from Windows Credential Manager to the user-secrets file location, `-SaveAPIKey` now works on Windows, macOS, and Linux. The file is plain JSON and is **not encrypted at rest** (this matches Microsoft's documented `dotnet user-secrets` behaviour); the effective threat model is the same as the prior `cmdkey`-based storage — any process running as the user account can read either.
 
 ---
 
@@ -129,13 +137,15 @@ Resolution order for the API key:
 | Area | Note |
 |---|---|
 | `Get-GitRepo` test on systems with `safe.bareRepository = explicit` | The `IsBare` parse fails because git refuses the bare-repo call in a sandbox-style config. Low priority; affects one test. |
-| `IntelliTect.CredentialManager` | Could be replaced by re-exporting [`CredentialManager`](https://www.powershellgallery.com/packages/CredentialManager) v2.0 to shrink maintenance, but the current code is small and stable. |
+| `IntelliTect.CredentialManager` | Deprecated in umbrella 2.1.0 and removed from `RequiredModules`. The existing 1.1.1.1 PSGallery package remains installable standalone but is unmaintained. Migrate to the `dotnet user-secrets` file location (simple per-project cache) or `Microsoft.PowerShell.SecretManagement` + `SecretStore` (encrypted vault). |
 | `Set-FileEncoding` | `ValidateSet` matches the PS 7 `Set-Content -Encoding` accepted values; legacy `Byte`/`String`/`Unknown` were removed. |
 | Cross-platform recycle bin | `Remove-FileToRecycleBin` is Windows-only; consider [`Recycle`](https://www.powershellgallery.com/packages/Recycle) for richer behaviour. |
 
 ---
 
 ## 6. Versioning & release notes
+
+`IntelliTect.PSToolbox` 2.1.0 removed `IntelliTect.CredentialManager` from the umbrella's `RequiredModules`. The module is deprecated; install it standalone if still needed. `Publish.ps1` now caches its API key in the `dotnet user-secrets` file location (`%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` on Windows; `~/.microsoft/usersecrets/<id>/secrets.json` on macOS/Linux) instead of Windows Credential Manager, which makes `-SaveAPIKey` work cross-platform.
 
 `IntelliTect.PSToolbox` 2.0.0 was a breaking-change release that removed all retired modules (AzureManagement, PSDbxCli, PSDropbin, PSRestore, ResharperNugetSearch, MicrosoftWord, Google, ChatGpt, DotNetCore). The 1.x line is preserved at tag `v1.0-legacy` and branch `legacy/v1` for anyone still on those modules.
 

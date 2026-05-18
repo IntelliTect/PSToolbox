@@ -1,5 +1,7 @@
 Set-StrictMode -Version "Latest"
 
+Write-Warning "IntelliTect.CredentialManager is deprecated as of IntelliTect.PSToolbox 2.1.0. See Modules/IntelliTect.CredentialManager/DEPRECATED.md for the recommended replacement."
+
 function Set-CredentialManagerCredential {
     <#
         .SYNOPSIS
