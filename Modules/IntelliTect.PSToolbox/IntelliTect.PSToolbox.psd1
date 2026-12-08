@@ -12,7 +12,7 @@
     # RootModule = ''
 
     # Version number of this module.
-    ModuleVersion     = '2.0.0'
+    ModuleVersion     = '2.1.0'
 
     # Supported PSEditions
     CompatiblePSEditions = @('Core')
@@ -30,7 +30,7 @@
     Copyright         = '(c) IntelliTect. All rights reserved.'
 
     # Description of the functionality provided by this module
-    Description       = 'Umbrella module that installs IntelliTect''s maintained PowerShell modules: IntelliTect.Common, IntelliTect.File, IntelliTect.Git, and IntelliTect.CredentialManager.'
+    Description       = 'Umbrella module that installs IntelliTect''s maintained PowerShell modules: IntelliTect.Common, IntelliTect.File, and IntelliTect.Git.'
 
     # Minimum version of the Windows PowerShell engine required by this module
     PowerShellVersion = '7.2'
@@ -54,8 +54,7 @@
     RequiredModules   = @(
         'IntelliTect.Common',
         'IntelliTect.File',
-        'IntelliTect.Git',
-        'IntelliTect.CredentialManager'
+        'IntelliTect.Git'
     )
 
     # Assemblies that must be loaded prior to importing this module
@@ -73,17 +72,14 @@
     # Modules to import as nested modules of the module specified in RootModule/ModuleToProcess
     # NestedModules = @()
 
-    # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-    FunctionsToExport = '*'
+    # Umbrella module exports nothing of its own; required modules export their own commands.
+    FunctionsToExport = @()
 
-    # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
-    CmdletsToExport   = '*'
+    CmdletsToExport   = @()
 
-    # Variables to export from this module
-    VariablesToExport = '*'
+    VariablesToExport = @()
 
-    # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-    AliasesToExport   = '*'
+    AliasesToExport   = @()
 
     # DSC resources to export from this module
     # DscResourcesToExport = @()
@@ -113,8 +109,25 @@
 
             # ReleaseNotes of this module
             ReleaseNotes = @'
+2.1.0
+  Deprecated IntelliTect.CredentialManager and removed it from this umbrella's
+  RequiredModules. If you still need it, install it standalone with:
+    Install-Module IntelliTect.CredentialManager
+
+  Recommended replacements:
+    - For a simple per-project secret cache (e.g. a PSGallery API key), use the
+      dotnet user-secrets file location directly (plain JSON; no dotnet CLI required):
+        Windows:        %APPDATA%\Microsoft\UserSecrets\<id>\secrets.json
+        macOS / Linux:  ~/.microsoft/usersecrets/<id>/secrets.json
+    - For a general-purpose encrypted vault, use Microsoft.PowerShell.SecretManagement
+      with Microsoft.PowerShell.SecretStore (or any other registered extension vault).
+
+  Publish.ps1 in this repository now caches its API key in the dotnet user-secrets
+  file location instead of Windows Credential Manager, which means -SaveAPIKey now
+  works on Windows, macOS, and Linux.
+
 2.0.0  (Path B modernization)
-  This is a breaking-change major release.
+  This was a breaking-change major release.
 
   Removed modules (use the recommended replacements):
     - AzureManagement                  -> Az
@@ -131,7 +144,7 @@
     - IntelliTect.Common 2.0.0
     - IntelliTect.File 2.0.0
     - IntelliTect.Git 2.0.0
-    - IntelliTect.CredentialManager (unchanged)
+    - IntelliTect.CredentialManager (unchanged; deprecated in 2.1.0)
 
   Minimum PowerShell version raised to 7.2.
 

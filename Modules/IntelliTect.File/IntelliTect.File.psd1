@@ -70,7 +70,14 @@ RequiredModules = @('IntelliTect.Common')
 # NestedModules = @()
 
 # Functions to export from this module
-FunctionsToExport = '*'
+FunctionsToExport = @(
+    'Edit-File',
+    'Test-FileIsLocked',
+    'Set-FileEncoding',
+    'Get-FileEncoding',
+    'Remove-FileToRecycleBin',
+    'Remove-FileSystemItemForcibly'
+)
 
 # Cmdlets to export from this module
 CmdletsToExport = '*'

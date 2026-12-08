@@ -1,5 +1,7 @@
 Set-StrictMode -Version "Latest"
 
+Write-Warning "IntelliTect.CredentialManager is deprecated as of IntelliTect.PSToolbox 2.1.0. See Modules/IntelliTect.CredentialManager/DEPRECATED.md for the recommended replacement."
+
 function Set-CredentialManagerCredential {
     <#
         .SYNOPSIS
@@ -30,7 +32,7 @@ function Set-CredentialManagerCredential {
             [string]$userName
     )
 
-    if (-not (Get-IsWindowsPlatform)){
+    if (-not $IsWindows){
         throw "This cmdlet is not supported on non-Windows operating systems."
     }
 
@@ -60,45 +62,6 @@ function Set-CredentialManagerCredential {
     if("$output".Trim() -notlike "*successfully*") {
         throw $output;
     }
-
-    Return;
-
-    #TODO: Switch to native PowerShell
-    $sig = @"
-    [DllImport("Advapi32.dll", SetLastError=true, EntryPoint="CredWriteW", CharSet=CharSet.Unicode)]
-    public static extern bool CredWrite([In] ref Credential userCredential, [In] UInt32 flags);
-
-    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
-    public struct Credential
-    {
-       public UInt32 flags;
-       public UInt32 type;
-       public IntPtr targetName;
-       public IntPtr comment;
-       public System.Runtime.InteropServices.ComTypes.FILETIME lastWritten;
-       public UInt32 credentialBlobSize;
-       public IntPtr credentialBlob;
-       public UInt32 persist;
-       public UInt32 attributeCount;
-       public IntPtr Attributes;
-       public IntPtr targetAlias;
-       public IntPtr userName;
-    }
-
-"@
-    Add-Type -MemberDefinition $sig -Namespace "ADVAPI32" -Name 'Util'
-
-    $cred = New-Object ADVAPI32.Util+Credential
-    $cred.flags = 0
-    $cred.type = 2
-    $cred.targetName = [System.Runtime.InteropServices.Marshal]::StringToCoTaskMemUni('server2')
-    $cred.userName = [System.Runtime.InteropServices.Marshal]::StringToCoTaskMemUni('home\tome')
-    $cred.attributeCount = 0
-    $cred.persist = 2
-    $password = "password"
-    $cred.credentialBlobSize = [System.Text.Encoding]::Unicode.GetBytes($password).length
-    $cred.credentialBlob = [System.Runtime.InteropServices.Marshal]::StringToCoTaskMemUni($password)
-    [ADVAPI32.Util]::CredWrite([ref]$cred,0)
 }
 
 
@@ -130,7 +93,7 @@ function Get-CredentialManagerCredential {
     [CmdletBinding()]
     param([Parameter(Mandatory=$true)][string]$TargetName)
     
-    if (-not (Get-IsWindowsPlatform)) {
+    if (-not $IsWindows) {
         throw "This cmdlet is not supported on non-Windows operating systems."
     }
 
