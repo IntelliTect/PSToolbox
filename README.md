@@ -26,6 +26,11 @@ Install-Module IntelliTect.PSToolbox
 
 (or, for a single module: `Install-Module IntelliTect.Common`)
 
+`IntelliTect.Common`, `IntelliTect.File` and `IntelliTect.Git` are also published
+to the IntelliTect GitHub Packages feed on each change to `main`
+(`.github/workflows/feed-packages.yml`). Reading that feed needs a GitHub token
+with `read:packages`.
+
 ## What happened to the other modules?
 
 Version **2.0.0** removed several modules that had been superseded by

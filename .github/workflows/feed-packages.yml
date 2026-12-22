@@ -1,0 +1,55 @@
+name: Feed packages
+
+# Publishes IntelliTect.Common, IntelliTect.File and IntelliTect.Git to the IntelliTect GitHub Packages
+# feed on each push to main that changes a module. The ScoopBucket PSModules package installs
+# them from there. The version is the manifest's <major>.<minor> plus this
+# workflow's run number, so each publish is new.
+#
+# A pull request packs without publishing, so a packing error shows there.
+on:
+  push:
+    branches: [main]
+    paths:
+      - Modules/**
+      - build/Publish-FeedPackage.ps1
+      - .github/workflows/feed-packages.yml
+  pull_request:
+    paths:
+      - Modules/**
+      - build/Publish-FeedPackage.ps1
+      - .github/workflows/feed-packages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feed-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack, and publish from main
+        env:
+          NUGET_API_KEY: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $package = @{
+            ModulePath  = @('IntelliTect.Common', 'IntelliTect.File', 'IntelliTect.Git' | ForEach-Object { "Modules/$_" })
+            OutputPath  = Join-Path $env:RUNNER_TEMP 'packages'
+            BuildNumber = ${{ github.run_number }}
+          }
+          if ($env:GITHUB_REF -eq 'refs/heads/main') { $package.ApiKey = $env:NUGET_API_KEY }
+          ./build/Publish-FeedPackage.ps1 @package
